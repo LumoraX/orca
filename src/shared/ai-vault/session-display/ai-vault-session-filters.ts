@@ -23,6 +23,11 @@ import {
 import type { ExecutionHostId } from '../../execution-host/execution-host'
 import { sessionPreviewSearchText } from './ai-vault-session-display'
 
+// Truly empty only: preview-inferred turns and queued/subagent recovery content keep lost conversations visible.
+export function isAiVaultSessionEmpty(session: AiVaultSession): boolean {
+  return !isAiVaultSessionResumableContent(session) && !isAiVaultSessionRecoverableEmpty(session)
+}
+
 // Move the plain descriptor type without importing renderer project-attribution runtime.
 export type AiVaultSessionProject = {
   kind: 'repo' | 'folder' | 'unknown'
@@ -84,12 +89,7 @@ export function filterAiVaultSessions(
     if (!agentSet.has(session.agent)) {
       return false
     }
-    // Hide only truly empty sessions; retain preview-inferred turns and queued/subagent recovery content so lost conversations remain visible.
-    if (
-      filters.hideEmptySessions &&
-      !isAiVaultSessionResumableContent(session) &&
-      !isAiVaultSessionRecoverableEmpty(session)
-    ) {
+    if (filters.hideEmptySessions && isAiVaultSessionEmpty(session)) {
       return false
     }
     if (filters.scope === 'workspace') {
@@ -107,11 +107,18 @@ export function filterAiVaultSessions(
     }
     return matchesQuery(session, parsedQuery, filters)
   })
-  if (filtered.length < 2) {
-    return filtered
+  return sortAiVaultSessions(filtered, filters.sort)
+}
+
+export function sortAiVaultSessions(
+  sessions: AiVaultSession[],
+  sort: AiVaultSort
+): AiVaultSession[] {
+  if (sessions.length < 2) {
+    return sessions
   }
-  return filtered
-    .map((session) => ({ session, time: sessionSortTime(session, filters.sort) }))
+  return sessions
+    .map((session) => ({ session, time: sessionSortTime(session, sort) }))
     .sort((left, right) => right.time - left.time)
     .map(({ session }) => session)
 }

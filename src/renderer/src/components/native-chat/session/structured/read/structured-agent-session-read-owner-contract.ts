@@ -16,6 +16,11 @@ export type StructuredAgentSessionReadSnapshot = {
   current: boolean
 }
 
+export type StructuredAgentSessionLoadOlder = (bound?: {
+  fromSequence: number
+  generation: number
+}) => Promise<NativeChatOlderPageResult>
+
 export type StructuredAgentSessionReadOwner = {
   trackSend: (id: string) => {
     issue: () => void
@@ -32,7 +37,7 @@ export type StructuredAgentSessionReadOwner = {
   resync?: () => void
   dispose: () => void
   getSnapshot: () => StructuredAgentSessionReadSnapshot
-  loadOlder: () => Promise<NativeChatOlderPageResult>
+  loadOlder: StructuredAgentSessionLoadOlder
   retainHistory: () => () => void
   trimHistory: () => void
   subscribe: (listener: () => void) => () => void
@@ -48,6 +53,7 @@ export type StructuredAgentSessionAdmission = {
 }
 
 export type StructuredAgentSessionReadEffects = {
+  background?: boolean
   getState: () => AppState
   subscribeRetryNow: (retry: () => void) => () => void
   /** This reader draws reply and reasoning text, so the host may send it live text while shown. */

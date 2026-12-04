@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import {
-  getForkedChildEntryPath,
+  findForkedChildEntryPath,
   resolveForkedChildEntryPath,
   resolveForkedChildEntryPathWithoutApp
 } from '../../worker-threads/forked-child-entry-path'
@@ -22,18 +22,18 @@ export function resolveAiVaultServiceEntryPath(
 }
 
 export function resolveAiVaultServiceEntryPathWithoutApp(
-  cwd: string,
+  bundleDir: string,
   resourcesPath: string | undefined,
   pathExists: (candidate: string) => boolean = existsSync
 ): string {
   return resolveForkedChildEntryPathWithoutApp(
     AI_VAULT_SERVICE_ENTRY_FILENAME,
-    cwd,
+    bundleDir,
     resourcesPath,
     pathExists
   )
 }
 
-export function getAiVaultServiceEntryPath(): string {
-  return getForkedChildEntryPath(AI_VAULT_SERVICE_ENTRY_FILENAME)
+export function getAiVaultServiceEntryPath(): Promise<string> {
+  return findForkedChildEntryPath(AI_VAULT_SERVICE_ENTRY_FILENAME)
 }
